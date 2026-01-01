@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Marketing Copywriter Output Schema",
+  "description": "Structured JSON output format for marketing-copywriter skill to enable safe handoffs to frontend-dev agents",
+  "type": "object",
+  "required": ["content_type", "status", "content", "validation"],
+  "properties": {
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "landing-page",
+        "blog-post",
+        "cornerstone",
+        "product-page",
+        "email-sequence",
+        "ui-copy",
+        "feature-description"
+      ],
+      "description": "Type of content generated"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["complete", "partial", "needs_review"],
+      "description": "Completion status of the content"
+    },
+    "content": {
+      "type": "object",
+      "description": "The actual content, structured by section",
+      "properties": {
+        "headline": {
+          "type": "string",
+          "description": "Main headline (required for most content types)"
+        },
+        "subheadline": {
+          "type": "string",
+          "description": "Supporting subheadline"
+        },
+        "sections": {
+          "type": "array",
+          "description": "Content sections in order",
+          "items": {
+            "type": "object",
+            "required": ["title", "body"],
+            "properties": {
+              "title": { "type": "string" },
+              "body": { "type": "string" },
+              "cta": {
+                "type": "object",
+                "properties": {
+                  "text": { "type": "string" },
+                  "url": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "raw_markdown": {
+          "type": "string",
+          "description": "Complete content in markdown format (alternative to sections)"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["e_e_a_t_score", "brand_voice_score", "spam_compliant"],
+      "properties": {
+        "e_e_a_t_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "E-E-A-T compliance score (target: ≥80)"
+        },
+        "brand_voice_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Brand voice adherence score (target: ≥85)"
+        },
+        "spam_compliant": {
+          "type": "boolean",
+          "description": "Passes spam policy checklist"
+        },
+        "quality_gates": {
+          "type": "object",
+          "properties": {
+            "experience_signals": { "type": "boolean" },
+            "expertise_signals": { "type": "boolean" },
+            "authority_signals": { "type": "boolean" },
+            "trust_signals": { "type": "boolean" },
+            "keyword_density_ok": { "type": "boolean" },
+            "no_banned_terms": { "type": "boolean" }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Non-blocking quality warnings"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "framework": {
+          "type": "string",
+          "enum": ["PAS", "AIDA", "FAB", "Hook-Insight-Application"],
+          "description": "Copywriting framework used"
+        },
+        "pillar": {
+          "type": "string",
+          "description": "Content pillar this ladders to"
+        },
+        "target_keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Primary and long-tail keywords"
+        },
+        "word_count": {
+          "type": "number",
+          "description": "Total word count"
+        }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "description": "Instructions for next agent in chain",
+      "properties": {
+        "ready_for": {
+          "type": "string",
+          "enum": ["frontend-dev", "content-editor", "human-review"],
+          "description": "Which agent/person should handle next"
+        },
+        "suggested_file_path": {
+          "type": "string",
+          "description": "Recommended file location for content"
+        },
+        "integration_notes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Notes for integrating into codebase"
+        },
+        "blockers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Issues preventing completion"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "content_type": "landing-page",
+      "status": "complete",
+      "content": {
+        "headline": "Stop Reacting. Start Dominating.",
+        "subheadline": "AI-powered market intelligence for automotive dealers",
+        "sections": [
+          {
+            "title": "The Problem",
+            "body": "Your sales manager wastes hours checking competitor lots. Your internet team manually tracks price changes. Meanwhile, a fresh up walks in with a competitor quote you have never seen.",
+            "cta": null
+          },
+          {
+            "title": "The Solution",
+            "body": "Market Scan monitors your entire competitive set automatically. 50,000+ vehicles. Updated daily. Every price change, every new unit, every aging problem—visible before your competition knows you are watching.",
+            "cta": {
+              "text": "Scan Your PMA",
+              "url": "/market-scan"
+            }
+          }
+        ]
+      },
+      "validation": {
+        "e_e_a_t_score": 87,
+        "brand_voice_score": 92,
+        "spam_compliant": true,
+        "quality_gates": {
+          "experience_signals": true,
+          "expertise_signals": true,
+          "authority_signals": true,
+          "trust_signals": true,
+          "keyword_density_ok": true,
+          "no_banned_terms": true
+        },
+        "warnings": []
+      },
+      "metadata": {
+        "framework": "PAS",
+        "pillar": "Stop Reacting. Start Dominating.",
+        "target_keywords": [
+          "automotive market intelligence",
+          "dealer competitive intelligence",
+          "vehicle pricing alerts"
+        ],
+        "word_count": 156
+      },
+      "handoff": {
+        "ready_for": "frontend-dev",
+        "suggested_file_path": "/apps/marketing/content/landing-pages/hero-section.json",
+        "integration_notes": [
+          "Use PAS structure for hero section layout",
+          "Implement CTA button with /market-scan route",
+          "Consider adding background with automotive imagery"
+        ],
+        "blockers": []
+      }
+    }
+  ]
+}

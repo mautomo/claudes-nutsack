@@ -1,0 +1,143 @@
+{
+  "$schema": "./skill-tools.schema.json",
+  "version": "1.0.0",
+  "description": "Tool configuration for Vandoko Claude Code skills",
+
+  "mcpServers": {
+    "supabase": {
+      "description": "Supabase database management",
+      "capabilities": [
+        "schema-query",
+        "rls-management",
+        "type-generation",
+        "migrations"
+      ],
+      "usedBy": ["develop", "explore", "dashboard"]
+    },
+    "shadcn": {
+      "description": "shadcn/ui component CLI",
+      "capabilities": [
+        "add-component",
+        "list-components",
+        "check-diff"
+      ],
+      "usedBy": ["develop", "dashboard"]
+    },
+    "github": {
+      "description": "GitHub repository operations",
+      "capabilities": [
+        "issues",
+        "pull-requests",
+        "commits",
+        "workflows"
+      ],
+      "usedBy": ["develop", "explore"]
+    },
+    "vercel": {
+      "description": "Vercel deployment management",
+      "capabilities": [
+        "deployments",
+        "preview-urls",
+        "env-vars"
+      ],
+      "usedBy": ["develop", "dashboard"]
+    }
+  },
+
+  "skills": {
+    "develop": {
+      "description": "Full-stack development orchestrator",
+      "coreTools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Bash",
+        "Task",
+        "TodoWrite"
+      ],
+      "mcpTools": {
+        "supabase": ["schema-query", "rls-management", "type-generation", "migrations"],
+        "shadcn": ["add-component", "list-components"],
+        "github": ["issues", "commits"],
+        "vercel": ["deployments"]
+      },
+      "agentDelegation": {
+        "enabled": true,
+        "orchestrator": "fullstack-dev",
+        "subAgentTypes": ["frontend", "backend", "infrastructure"]
+      }
+    },
+
+    "explore": {
+      "description": "Context-efficient codebase exploration",
+      "coreTools": [
+        "Glob",
+        "Grep",
+        "Read",
+        "Task"
+      ],
+      "mcpTools": {
+        "supabase": ["schema-query"],
+        "github": ["commits", "pull-requests"]
+      },
+      "agentDelegation": {
+        "enabled": true,
+        "subAgentTypes": ["Explore"]
+      }
+    },
+
+    "dashboard": {
+      "description": "shadcn-admin integration",
+      "coreTools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep",
+        "Task"
+      ],
+      "mcpTools": {
+        "shadcn": ["add-component", "list-components", "check-diff"],
+        "supabase": ["type-generation"],
+        "vercel": ["deployments", "preview-urls"]
+      },
+      "agentDelegation": {
+        "enabled": true,
+        "orchestrator": "fullstack-dev",
+        "subAgentTypes": ["frontend"]
+      },
+      "sourceReference": "/shadcn-admin-1.0.0"
+    },
+
+    "agent-status": {
+      "description": "Monitor agent activity and context usage",
+      "coreTools": [
+        "Read"
+      ],
+      "mcpTools": {},
+      "agentDelegation": {
+        "enabled": false
+      }
+    }
+  },
+
+  "contextBudgets": {
+    "develop": {
+      "total": 8000,
+      "perSubAgent": 1200
+    },
+    "explore": {
+      "total": 4000,
+      "progressive": true
+    },
+    "dashboard": {
+      "total": 6000,
+      "sourceReads": 2000
+    },
+    "agent-status": {
+      "total": 1000
+    }
+  }
+}
